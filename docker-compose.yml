@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  admin-center:
+    build:
+      context: ../SmartCoreAdminCenter
+      dockerfile: Dockerfile
+    container_name: smart-admin-center
+    ports:
+      - "9000:8080"
+    volumes:
+      - admin_data:/app/data
+      - ../SmartCoreAdminCenter/builds:/app/builds
+      - /var/run/docker.sock:/var/run/docker.sock # Para gerenciar containers if needed
+    restart: unless-stopped
+    networks:
+      - smart-net
+
+  smart-gate:
+    build:
+      context: ../SmartGate
+      dockerfile: Dockerfile
+    container_name: smart-gate
+    ports:
+      - "8081:8080"
+    environment:
+      - SMART_GATE_ENV=production
+    volumes:
+      - gate_data:/app/data
+    restart: unless-stopped
+    networks:
+      - smart-net
+
+  smart-admin:
+    build:
+      context: ../SmartAdmin
+      dockerfile: Dockerfile
+    container_name: smart-admin
+    ports:
+      - "8082:8083"
+    volumes:
+      - smartadmin_data:/app/data
+    restart: unless-stopped
+    networks:
+      - smart-net
+
+networks:
+  smart-net:
+    driver: bridge
+
+volumes:
+  admin_data:
+  gate_data:
+  smartadmin_data:
